@@ -1,0 +1,16 @@
+import jwt from 'jsonwebtoken'
+import Users from '../models/User.js';
+
+export const auths = async function (req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) return res.status(401).json({ message: 'No token' });
+
+  const token = authHeader.split(' ')[1];
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = await Users.findById(payload.id).select('-passwordHash');
+    next();
+  } catch (err) {
+    res.status(401).json({ message: 'Token invalid' });
+  }
+};
